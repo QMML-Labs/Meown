@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meown"
-version = "1.0.0"
+version = "1.0.1"
 description = "Muon Site Prediction Engine — P-UEP framework with physics-informed inference"
 readme = "README.md"
 license = {text = "Proprietary. All rights reserved."}
@@ -45,8 +45,8 @@ dev = ["pytest>=7", "black", "mypy", "ruff"]
 meown = "meown.gui.main_window:main"
 
 [project.urls]
-"Homepage" = "https://github.com/your-org/meown"  # TODO: set your repo URL
-"Bug Tracker" = "https://github.com/your-org/meown/issues"  # TODO: set your repo URL
+"Homepage" = "https://github.com/QMML-Labs/Meown"
+"Bug Tracker" = "https://github.com/QMML-Labs/Meown/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
