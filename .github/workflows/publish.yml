@@ -12,8 +12,6 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          repository: QMML-Labs/Meown
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
