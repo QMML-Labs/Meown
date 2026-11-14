@@ -2,13 +2,21 @@
 requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
+# NOTE: This repository publishes a PREBUILT binary wheel (Windows, CPython 3.11).
+# The compiled wheel is committed under dist/ and uploaded by
+# .github/workflows/publish.yml. There is no source tree in this repository by
+# design: the published artifact contains only compiled .pyd modules, so no
+# Python source is ever shipped or exposed. To produce a new wheel, build from
+# the private source tree (Cython + MSVC on Windows) and commit the resulting
+# .whl into dist/ before dispatching the publish workflow.
+
 [project]
 name = "meown"
-version = "1.0.4"
+version = "1.2.0"
 description = "Muon Site Prediction Engine — P-UEP framework with physics-informed inference"
 readme = "README.md"
-license = {text = "Proprietary. All rights reserved."}
-requires-python = ">=3.9"
+license = {text = "MIT"}
+requires-python = ">=3.11,<3.12"
 authors = [
     {name = "Sayan Ghosh", email = "sayangeophysics@gmail.com"},
     {name = "QM Labs"},
@@ -18,27 +26,24 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Physics",
     "Topic :: Scientific/Engineering :: Chemistry",
-    "License :: Other/Proprietary License",
+    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
     "Operating System :: Microsoft :: Windows",
-    "Operating System :: POSIX :: Linux",
-    "Operating System :: MacOS",
 ]
 
 dependencies = [
-    "numpy>=1.21",
-    "scipy>=1.7",
-    "torch>=2.0",
-    "pymatgen>=2023.1",
-    "spglib>=2.0",
+    "numpy==1.26.4",
+    "scipy==1.17.1",
+    "torch==2.15.0",
+    "pymatgen==2026.10.24",
+    "spglib==2.8.0",
+    "PyQt6==6.12.0",
+    "pyqtgraph==0.14.0",
+    "PyOpenGL==3.1.10",
 ]
 
 [project.optional-dependencies]
-gui = ["PyQt6>=6.4", "pyqtgraph>=0.13"]
 dev = ["pytest>=7", "black", "mypy", "ruff"]
 
 [project.scripts]
@@ -48,12 +53,9 @@ meown = "meown.gui.main_window:main"
 "Homepage" = "https://github.com/QMML-Labs/Meown"
 "Bug Tracker" = "https://github.com/QMML-Labs/Meown/issues"
 
-[tool.setuptools.packages.find]
-where = ["src"]
-
 [tool.ruff]
 line-length = 100
-target-version = "py39"
+target-version = "py311"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

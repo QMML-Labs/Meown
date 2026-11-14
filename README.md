@@ -4,12 +4,14 @@
 
 # Meown — Muon Site Prediction Engine
 
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue?logo=python)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/pytorch-2.0%2B-orange?logo=pytorch)](https://pytorch.org/)
-[![License](https://img.shields.io/badge/license-Proprietary-red)]()
-[![Platform](https://img.shields.io/badge/platform-windows%20%7C%20linux-lightgrey)]()
+[![PyPI](https://img.shields.io/badge/pypi-meown-blue?logo=pypi)](https://pypi.org/project/meown/)
+[![Python](https://img.shields.io/badge/python-3.11-blue?logo=python)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)]()
+[![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
 A research-grade **Muon Site Prediction Engine** using a Polarizable Unperturbed Electrostatic Potential (P-UEP) framework with physics-informed inference to identify high-probability muon stopping sites in crystal structures.
+
+Meown is distributed as a **prebuilt binary wheel**. You do **not** need a C/C++ compiler, the Windows SDK, Cython, or any build tooling to install it. The wheel contains only compiled extension modules (`.pyd`); no Python source code is shipped.
 
 ---
 
@@ -21,215 +23,128 @@ A research-grade **Muon Site Prediction Engine** using a Polarizable Unperturbed
 - **Interactive GUI** — PyQt6 workspace with 3D crystal visualization and energy landscapes
 - **Universal Confidence Metric** — physics-grounded scoring integrating energy, geometry, and dynamical stability
 - **Batch Processing** — process multiple CIF files from the API
-- **Export Formats** — CSV, JSON, PDF reports of predicted muon sites
+- **Export Formats** — CSV, JSON, and PDF reports of predicted muon sites
+
+---
+
+## Requirements
+
+| Item | Requirement |
+|---|---|
+| Operating system | **Windows 10/11, 64-bit (x64)** |
+| Python | **CPython 3.11 (3.11.x), 64-bit** — no other version is supported |
+| Disk space | ~5 GB free (PyTorch and scientific dependencies are large) |
+| Internet | Required **once** for first-run license/login; required by `pip` to download packages |
+| GPU | Optional (CPU works everywhere) |
+
+> **Why only Python 3.11?** The wheel is compiled for a single CPython ABI (`cp311`). Installing on any other Python version is intentionally impossible — `pip` will report that no compatible distribution exists. This is the enforcement mechanism, not a bug.
+
+> **No compiler needed.** Because a prebuilt wheel is published (not a source distribution), `pip` downloads a ready-to-run binary. If you ever see `building wheel for meown`, you are on an unsupported Python/platform and the install will fail — see Troubleshooting.
 
 ---
 
 ## Installation
 
-### Prerequisites
+### 1. Create and activate a virtual environment (strongly recommended)
 
-- **Python 3.9–3.12** (Python 3.13+ is not yet supported by PyTorch)
-- **pip** (latest — `python -m pip install --upgrade pip`)
-- **Git** (optional — for cloning the repository)
-- **CUDA-capable GPU** (optional — enables GPU-accelerated inference)
-
-> **Windows users**: If you get build errors during installation, install [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) and ensure the "Desktop development with C++" workload is selected.
-
-### Step 1 — Create a virtual environment (recommended)
-
-Isolate dependencies to avoid conflicts:
-
-```bash
-# Windows (Command Prompt)
-python -m venv venv
-venv\Scripts\activate
-
-# Windows (PowerShell)
-python -m venv venv
+```powershell
+# Windows PowerShell
+py -3.11 -m venv venv
 .\venv\Scripts\Activate.ps1
-
-# Linux / macOS
-python3 -m venv venv
-source venv/bin/activate
 ```
 
-Your shell prompt should now show `(venv)`.
-
-### Step 2 — Clone the repository
-
-```bash
-git clone https://github.com/your-org/meown.git
-cd meown
+```bat
+:: Windows Command Prompt
+py -3.11 -m venv venv
+venv\Scripts\activate.bat
 ```
 
-Or download and unzip the source manually, then `cd` into the `meown/` directory.
+Confirm the interpreter is 3.11:
 
-### Step 3 — Install PyTorch (choose your platform)
-
-PyTorch is the core deep-learning backend. Install the correct version for your system:
-
-**CPU-only (works on any system):**
-```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu
+```powershell
+python -c "import sys; print(sys.version)"
 ```
 
-**CUDA 11.8 (NVIDIA GPU):**
-```bash
-pip install torch --index-url https://download.pytorch.org/whl/cu118
+### 2. Install Meown
+
+```powershell
+python -m pip install --upgrade pip
+pip install meown
 ```
 
-**CUDA 12.1 (NVIDIA GPU, newer):**
-```bash
-pip install torch --index-url https://download.pytorch.org/whl/cu121
+This pulls the pinned runtime dependencies (NumPy, SciPy, PyTorch, pymatgen, spglib, PyQt6, pyqtgraph, PyOpenGL). The first install downloads ~2.5 GB (PyTorch), so allow time.
+
+### 3. Verify the installation
+
+```powershell
+python -c "import meown, meown.api; print('Meown', meown.__version__ if hasattr(meown,'__version__') else 'ok'); print(meown.__file__)"
 ```
 
-> If unsure, start with CPU. You can reinstall with CUDA later — no changes to Meown needed.
-
-### Step 4 — Install Meown
-
-#### Basic install (engine only, no GUI)
-
-```bash
-pip install -e .
-```
-
-This installs the core dependencies: NumPy, SciPy, PyTorch, pymatgen, spglib.
-
-#### With GUI support (recommended for desktop use)
-
-```bash
-pip install -e ".[gui]"
-```
-
-Adds PyQt6 and pyqtgraph for the interactive 3D workspace.
-
-#### With development tools
-
-```bash
-pip install -e ".[dev]"
-```
-
-Adds pytest, black, mypy, and ruff for testing and linting.
-
-#### Full install (everything)
-
-```bash
-pip install -e ".[gui,dev]"
-```
-
-### Step 5 — Verify installation
-
-```bash
-python -c "from src.api import MuonSiteEngine; print('Meown ready')"
-```
-
-Expected output:
-```
-Meown ready
-```
-
-### Step 6 — Run a quick test
-
-```bash
-python -c "
-from src.api import MuonSiteEngine
-e = MuonSiteEngine()
-e.load_structure('data/cifs/SrTiO3.cif')
-sites = e.find_sites(n_sites=2, inference_steps=50)
-for s in sites:
-    print(f'  Site at {s.frac_coords}, energy={s.total_energy:.3f} eV')
-print('OK')
-"
-```
-
-This loads `SrTiO3.cif`, runs 50 inference steps, and prints the top 2 predicted muon sites.
-
-### Troubleshooting
-
-| Problem | Solution |
-|---|---|
-| `pip install` fails with MSVC error | Install [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) |
-| `ImportError: No module named torch` | You skipped Step 3 — install PyTorch first, then Meown |
-| `ImportError: No module named PyQt6` | Install the GUI extras: `pip install -e ".[gui]"` |
-| `OSError: [WinError 126]` or DLL errors | Ensure no conflicting torch versions; try `pip install torch --force-reinstall` |
-| Model loss shows `nan` | This is expected with very few steps. Increase `inference_steps` (≥200) for real usage. |
-| GUI fails to open | Run from a desktop environment (not SSH). If it still fails, try `python gui/main_window.py --debug` |
-| GPU not detected | Run `python -c "import torch; print(torch.cuda.is_available())"`. If `False`, reinstall PyTorch with the correct CUDA index URL. |
+The path should point inside your virtual environment's `site-packages\meown`, and the module files end in `.pyd`.
 
 ---
 
-## Quick Start
+## Running Meown
 
-### GUI
+### GUI (recommended for interactive use)
 
-```bash
-python gui/main_window.py
+```powershell
+meown
 ```
 
-Load a CIF file from `data/cifs/`, run the engine, and explore predicted muon sites in 3D.
+The first launch shows a **license acceptance** dialog, then a **login** dialog (see below), then the main workspace. Use **File → Open** to load a CIF/MCIF structure.
 
 ### Python API
 
 ```python
-from src.api import MuonSiteEngine
+from pathlib import Path
+import meown
+from meown.api import MuonSiteEngine
+
+# Sample structures are bundled inside the installed package.
+DATA = Path(meown.__file__).resolve().parent / "data" / "cifs"
 
 engine = MuonSiteEngine()
-
-# Load a crystal structure
-crystal = engine.load_structure("data/cifs/SrTiO3.cif")
+crystal = engine.load_structure(str(DATA / "SrTiO3.cif"))
 print(f"Loaded {crystal.formula} ({crystal.space_group})")
 
-# Find muon sites
 sites = engine.find_sites(n_sites=5, inference_steps=300)
-
 print(f"Found {len(sites)} candidate sites")
 for site in sites:
-    print(f"  Site at {site.frac_coords}: {site.total_energy:.3f} eV, "
+    print(f"  {site.frac_coords}: {site.total_energy:.3f} eV, "
           f"confidence={site.confidence:.1f}")
 ```
 
 ### Batch processing
 
 ```python
-from src.api import MuonSiteEngine
 from pathlib import Path
+import meown
+from meown.api import MuonSiteEngine
 
 engine = MuonSiteEngine()
-
-cif_dir = Path("data/cifs")
+cif_dir = Path(meown.__file__).resolve().parent / "data" / "cifs"
 for cif_file in cif_dir.glob("*.cif"):
     crystal = engine.load_structure(str(cif_file))
     sites = engine.find_sites(n_sites=2, inference_steps=300)
     print(f"{cif_file.name} ({crystal.formula}): {len(sites)} sites")
-    for site in sites:
-        print(f"  {site.frac_coords}  {site.total_energy:.3f} eV")
 ```
 
 ---
 
-## GUI
+## First run: license and login
 
-Launch the interactive workspace:
-
-```bash
-python gui/main_window.py
-```
-
-Features:
-- **3D Crystal Viewer** — rotate, zoom, inspect atomic positions
-- **Energy Landscape** — 2D slices and 3D surfaces of the P-UEP potential
-- **Site Table** — ranked list of predicted muon sites with scores
-- **Export Panel** — save results to CSV, JSON, or PDF
+1. **License** — accepted once and remembered in `%USERPROFILE%\.meown_license_accepted`. Delete that file to re-prompt.
+2. **Login** — Meown authenticates against the project's access endpoint before the workspace opens. This requires an internet connection and valid credentials. If access is denied, contact the address shown in the dialog to request access.
 
 ---
 
 ## Configuration
 
-All physics parameters are in [`src/config.py`](src/config.py) as composable dataclasses:
+Physics parameters are exposed as composable dataclasses in `meown.config`:
 
 ```python
-from src.config import MuonSiteConfig, OptimizationConfig
+from meown.config import MuonSiteConfig, OptimizationConfig
 
 config = MuonSiteConfig(
     optimization=OptimizationConfig(
@@ -250,60 +165,65 @@ config = MuonSiteConfig(
 
 ---
 
-## Project Structure
-
-```
-meown/
-├── src/                    # Core physics engine
-│   ├── api.py              # Public API — MuonSiteEngine
-│   ├── config.py           # Physics parameters & configuration
-│   ├── physics.py          # P-UEP engine
-│   ├── optimization.py     # Symmetry-aware site optimization
-│   ├── implantation.py     # Muon implantation physics
-│   ├── symmetry.py         # Crystal symmetry utilities
-│   ├── loader.py           # CIF file loading
-│   ├── exporter.py         # CSV/JSON/PDF export
-│   ├── validation.py       # Result validation
-│   ├── validator.py        # Site validator
-│   └── qe_potential.py     # Quantum Espresso integration
-│
-├── gui/                    # Graphical user interface (PyQt6)
-│   ├── main_window.py      # Main application window
-│   └── visualizer.py       # 3D crystal & energy landscape visualization
-│
-├── meown_logo.ico          # Application icon (used by GUI)
-├── data/                   # Sample crystal structures (CIF)
-│   └── cifs/               # CIF collection (SrTiO3, MnSi, Cu, etc.)
-│
-├── tests/                  # Test suite
-│
-├── pyproject.toml           # Modern Python packaging (PEP 621)
-├── requirements.txt         # Python dependencies
-├── meown_logo.ico           # Application icon
-├── README.md
-└── CONTRIBUTING.md
-```
-
----
-
-## Input Data Format
-
-Crystal structures should be provided in **CIF** format. Sample CIFs are in `data/cifs/`.
-
----
-
 ## Output
 
 | Format | Description |
 |---|---|
 | CSV | Ranked list of muon sites with coordinates and energies |
-| JSONL | Per-site physics breakdown |
+| JSON | Per-site physics breakdown |
 | PDF | Full report with visualizations (GUI only) |
 
 ---
 
+## Troubleshooting & edge cases
 
+| Symptom | Cause | Fix |
+|---|---|---|
+| `ERROR: Could not find a version that satisfies the requirement meown` / "No matching distribution" | Wrong Python version or non-Windows/non-x64 platform | Use **CPython 3.11, 64-bit, on Windows**. Check `python -c "import sys;print(sys.version)"`. |
+| `meown requires a different Python` | Python is not 3.11.x | Install Python 3.11 and recreate the venv with `py -3.11 -m venv venv`. |
+| Installer tries to "build wheel for meown" and fails with MSVC/`io.h` errors | You are on an unsupported platform/Python, so pip fell back to a source build | Stop — do not install build tools. Switch to Windows + Python 3.11 so the prebuilt wheel is used. |
+| `ImportError: DLL load failed while importing ...` | Missing Microsoft Visual C++ Redistributable | Install the [VC++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe), then retry. |
+| Install is very slow / "Downloading torch-2.15.0 ... (2.5 GB)" | PyTorch is large | Expected. Ensure a stable connection and enough disk; do not interrupt. |
+| GPU not used | Default `torch==2.15.0` wheel is CPU-only | Meown runs on CPU. To attempt GPU, install a CUDA build of the **same** torch version from the PyTorch index, then reinstall Meown with `--no-deps`. GPU is optional. |
+| Login dialog fails / "Connection failed" | No internet, firewall, proxy, or corporate TLS interception | Connect to the internet; if behind a proxy set `HTTPS_PROXY` (and `HTTP_PROXY`) before launching. |
+| Login fails with "Access Denied" | Credentials not authorized | Use authorized credentials or contact the address shown in the dialog to request access. |
+| License dialog appears every launch | `%USERPROFILE%\.meown_license_accepted` is missing or read-only | Ensure the file exists and your user can write to `%USERPROFILE%`. |
+| `pip` installs but `import meown` fails | Multiple installs / wrong environment | Activate the venv and run `python -m pip install --force-reinstall --no-deps meown`. |
+| Antivirus blocks the `.pyd` | Overzealous AV quarantine | Allow the files under your venv's `site-packages\meown`, or reinstall into a fresh venv. |
+| GUI does not open over SSH / headless session | No desktop session | Run Meown in an interactive Windows desktop session. |
+| `OSError: [WinError 126]` or missing `vcruntime140.dll` | Broken/mixed Python install | Reinstall Python 3.11 from python.org (which bundles the runtime), recreate the venv. |
+| Import of a specific submodule fails after upgrade | Stale files from an older install | `pip install --force-reinstall meown` (add `--no-deps` to avoid re-resolving). |
+| macOS / Linux install | Wheels are Windows-only | Not supported; use Windows 10/11 x64. |
+
+---
+
+## Security: no source code is distributed
+
+The published wheel contains **only compiled `.pyd` extension modules** (plus the bundled model, sample CIFs, and the application icon). It contains **no `.py` source files** (other than the two empty `__init__.py` package markers) and **no `.c` files**. This repository likewise contains no application source — only the packaging metadata and the prebuilt wheel under `dist/`.
+
+---
+
+## Installed layout
+
+```
+site-packages/
+└── meown/
+    ├── __init__.py
+    ├── api.cp311-win_amd64.pyd
+    ├── config.cp311-win_amd64.pyd
+    ├── physics.cp311-win_amd64.pyd
+    ├── ... (all engine modules, compiled)
+    ├── gui/
+    │   ├── __init__.py
+    │   └── main_window.cp311-win_amd64.pyd, visualizer...pyd, auth_gate...pyd
+    ├── models/
+    │   └── mace-mh-1.model          # bundled ML potential (optional features)
+    └── data/
+        └── cifs/                    # sample CIF structures
+```
+
+---
 
 ## License
 
-Proprietary — Copyright (c) 2026 QM Labs. All rights reserved.
+MIT — Copyright (c) 2026 QM Labs. See `LICENSE`.
