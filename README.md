@@ -37,7 +37,7 @@ Meown is distributed as a **prebuilt binary wheel**. You do **not** need a C/C++
 | Internet | Required **once** for first-run license/login; required by `pip` to download packages |
 | GPU | Optional (CPU works everywhere) |
 
-> **Why only Python 3.11?** The wheel is compiled for a single CPython ABI (`cp311`). Installing on any other Python version is intentionally impossible — `pip` will report that no compatible distribution exists. This is the enforcement mechanism, not a bug.
+> **Why only Python 3.11?** The wheel is compiled for the `cp311` ABI, and the pinned `numpy==1.26.4` / `chgnet==0.4.2` have no cp314 wheels. `pip` can only block an unsupported Python (it cannot switch versions), so use the **one-command installer above** — it installs Python 3.11 automatically if you don't have it.
 
 > **No compiler needed.** Because a prebuilt wheel is published (not a source distribution), `pip` downloads a ready-to-run binary. If you ever see `building wheel for meown`, you are on an unsupported Python/platform and the install will fail — see Troubleshooting.
 
@@ -45,7 +45,25 @@ Meown is distributed as a **prebuilt binary wheel**. You do **not** need a C/C++
 
 ## Installation
 
-### 1. Create and activate a virtual environment (strongly recommended)
+### Recommended: one-command installer (handles Python 3.11 for you)
+
+If you do **not** already have Python 3.11 (for example you only have Python 3.14), run this once in **PowerShell**:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/QMML-Labs/Meown/main/install.ps1 | iex"
+```
+
+It detects Python 3.11 and, if missing, **installs it automatically** (via winget, or the official python.org installer — no admin required). It then creates an isolated environment under `%LOCALAPPDATA%\Meown\venv`, installs Meown with all dependencies (prebuilt, no compiler), and adds a `meown` command to your PATH.
+
+Then launch:
+
+```powershell
+meown
+```
+
+### Manual install (only if you already have Python 3.11)
+
+#### 1. Create and activate a virtual environment (strongly recommended)
 
 ```powershell
 # Windows PowerShell
@@ -65,16 +83,16 @@ Confirm the interpreter is 3.11:
 python -c "import sys; print(sys.version)"
 ```
 
-### 2. Install Meown
+#### 2. Install Meown
 
 ```powershell
 python -m pip install --upgrade pip
 pip install meown
 ```
 
-This pulls the pinned runtime dependencies (NumPy, SciPy, PyTorch, pymatgen, spglib, PyQt6, pyqtgraph, PyOpenGL). The first install downloads ~2.5 GB (PyTorch), so allow time.
+This pulls **all** dependencies (core engine + GUI + ML backends: MACE, CHGNet, dxtb, xTB-family). The first install downloads several GB (PyTorch and the scientific stack), so allow time.
 
-### 3. Verify the installation
+#### 3. Verify the installation
 
 ```powershell
 python -c "import meown, meown.api; print('Meown', meown.__version__ if hasattr(meown,'__version__') else 'ok'); print(meown.__file__)"
@@ -129,6 +147,10 @@ for cif_file in cif_dir.glob("*.cif"):
     sites = engine.find_sites(n_sites=2, inference_steps=300)
     print(f"{cif_file.name} ({crystal.formula}): {len(sites)} sites")
 ```
+
+### ML-assisted refinement (included)
+
+Everything is installed by default — no extras. CHGNet, MACE, dxtb (GFN1/GFN2), and the xTB family are hard requirements, so ML-assisted relaxation/refinement works out of the box. If a specific backend is unavailable on your system, Meown logs a warning and continues with the physics engine.
 
 ---
 
@@ -185,10 +207,12 @@ config = MuonSiteConfig(
 | `ImportError: DLL load failed while importing ...` | Missing Microsoft Visual C++ Redistributable | Install the [VC++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe), then retry. |
 | Install is very slow / "Downloading torch-2.15.0 ... (2.5 GB)" | PyTorch is large | Expected. Ensure a stable connection and enough disk; do not interrupt. |
 | GPU not used | Default `torch==2.15.0` wheel is CPU-only | Meown runs on CPU. To attempt GPU, install a CUDA build of the **same** torch version from the PyTorch index, then reinstall Meown with `--no-deps`. GPU is optional. |
+| Log shows `No module named 'xtbloom'` / dxtb step failed | The GFN2 backend module was unavailable at runtime | Reinstall with `pip install --force-reinstall meown`; if it persists, the GFN2 path is skipped and CHGNet/GFN1 results are still produced. |
 | Login dialog fails / "Connection failed" | No internet, firewall, proxy, or corporate TLS interception | Connect to the internet; if behind a proxy set `HTTPS_PROXY` (and `HTTP_PROXY`) before launching. |
 | Login fails with "Access Denied" | Credentials not authorized | Use authorized credentials or contact the address shown in the dialog to request access. |
 | License dialog appears every launch | `%USERPROFILE%\.meown_license_accepted` is missing or read-only | Ensure the file exists and your user can write to `%USERPROFILE%`. |
 | `pip` installs but `import meown` fails | Multiple installs / wrong environment | Activate the venv and run `python -m pip install --force-reinstall --no-deps meown`. |
+| `pip install meown` gets an **older** version right after a new release | pip's local cache / PyPI CDN has not refreshed yet | Run `pip install --no-cache-dir --upgrade meown`, or wait a few minutes and retry. |
 | Antivirus blocks the `.pyd` | Overzealous AV quarantine | Allow the files under your venv's `site-packages\meown`, or reinstall into a fresh venv. |
 | GUI does not open over SSH / headless session | No desktop session | Run Meown in an interactive Windows desktop session. |
 | `OSError: [WinError 126]` or missing `vcruntime140.dll` | Broken/mixed Python install | Reinstall Python 3.11 from python.org (which bundles the runtime), recreate the venv. |
