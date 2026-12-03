@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meown"
-version = "2.0.0"
+version = "1.3.2"
 description = "Muon Site Prediction Engine - P-UEP framework with physics-informed inference"
 readme = "README.md"
 license = {text = "MIT"}
