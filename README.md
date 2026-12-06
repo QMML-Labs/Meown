@@ -78,85 +78,6 @@ Then enter the given ID and password (if not available, mail **tathamay.basu@rgi
 
 ---
 
-## Quick Start
-
-### GUI
-
-```bash
-python gui/main_window.py
-```
-
-Load a CIF file from `data/cifs/`, run the engine, and explore predicted muon sites in 3D.
-
-### Python API
-
-```python
-from src.api import MuonSiteEngine
-
-engine = MuonSiteEngine()
-
-# Load a crystal structure
-crystal = engine.load_structure("data/cifs/SrTiO3.cif")
-print(f"Loaded {crystal.formula} ({crystal.space_group})")
-
-# Find muon sites
-sites = engine.find_sites(n_sites=5, inference_steps=300)
-
-print(f"Found {len(sites)} candidate sites")
-for site in sites:
-    print(f"  Site at {site.frac_coords}: {site.total_energy:.3f} eV, "
-          f"confidence={site.confidence:.1f}")
-```
-
-### Batch processing
-
-```python
-from src.api import MuonSiteEngine
-from pathlib import Path
-
-engine = MuonSiteEngine()
-
-cif_dir = Path("data/cifs")
-for cif_file in cif_dir.glob("*.cif"):
-    crystal = engine.load_structure(str(cif_file))
-    sites = engine.find_sites(n_sites=2, inference_steps=300)
-    print(f"{cif_file.name} ({crystal.formula}): {len(sites)} sites")
-    for site in sites:
-        print(f"  {site.frac_coords}  {site.total_energy:.3f} eV")
-```
-
----
-
-## GUI
-
-Launch the interactive workspace:
-
-```bash
-python gui/main_window.py
-```
-
-Features:
-- **3D Crystal Viewer** - rotate, zoom, inspect atomic positions
-- **Energy Landscape** - 2D slices and 3D surfaces of the P-UEP potential
-- **Site Table** - ranked list of predicted muon sites with scores
-- **Export Panel** - save results to CSV, JSON, or PDF
-
----
-
-## Configuration
-
-All physics parameters are in [`src/config.py`](src/config.py) as composable dataclasses:
-
-```python
-from src.config import MuonSiteConfig, OptimizationConfig
-
-config = MuonSiteConfig(
-    optimization=OptimizationConfig(
-        n_random_starts=100,
-        n_basin_hops=50,
-    )
-)
-```
 
 | Config Class | Purpose |
 |---|---|
@@ -181,4 +102,3 @@ Crystal structures should be provided in **CIF** format. Sample CIFs are in `dat
 |---|---|
 | CSV | Ranked list of muon sites with coordinates and energies |
 | JSONL | Per-site physics breakdown |
-| PDF | Full report with visualizations (GUI only) |
